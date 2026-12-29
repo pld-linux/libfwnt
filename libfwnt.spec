@@ -1,3 +1,7 @@
+#
+# Conditional build:
+%bcond_without	python3		# CPython 3.x module
+
 # see m4/${libname}.m4 />= for required version of particular library
 %define		libcdata_ver	20230108
 %define		libcerror_ver	20120425
@@ -7,7 +11,7 @@ Summary:	Library to support Windows NT specific formats
 Summary(pl.UTF-8):	Biblioteka wspierająca formaty specyficzne dla Windows NT
 Name:		libfwnt
 Version:	20260602
-Release:	1
+Release:	2
 License:	LGPL v3+
 Group:		Libraries
 #Source0Download: https://github.com/libyal/libfwnt/releases
@@ -23,13 +27,12 @@ BuildRequires:	libcnotify-devel >= %{libcnotify_ver}
 BuildRequires:	libcthreads-devel >= %{libcthreads_ver}
 BuildRequires:	libtool >= 2:2
 BuildRequires:	pkgconfig
-%{?with_python2:BuildRequires:	python-devel >= 2}
 %{?with_python3:BuildRequires:	python3-devel >= 1:3.2}
 BuildRequires:	rpm-pythonprov
-Requires:	libcdata >= %{libcdata_ver}
-Requires:	libcerror >= %{libcerror_ver}
-Requires:	libcnotify >= %{libcnotify_ver}
-Requires:	libcthreads >= %{libcthreads_ver}
+Requires:	libcdata%{?_isa} >= %{libcdata_ver}
+Requires:	libcerror%{?_isa} >= %{libcerror_ver}
+Requires:	libcnotify%{?_isa} >= %{libcnotify_ver}
+Requires:	libcthreads%{?_isa} >= %{libcthreads_ver}
 BuildRoot:	%{tmpdir}/%{name}-%{version}-root-%(id -u -n)
 
 %description
@@ -42,11 +45,11 @@ libfwnt to biblioteka wspierająca formaty specyficzne dla Windows NT.
 Summary:	Header files for libfwnt library
 Summary(pl.UTF-8):	Pliki nagłówkowe biblioteki libfwnt
 Group:		Development/Libraries
-Requires:	%{name} = %{version}-%{release}
-Requires:	libcdata-devel >= %{libcdata_ver}
-Requires:	libcerror-devel >= %{libcerror_ver}
-Requires:	libcnotify-devel >= %{libcnotify_ver}
-Requires:	libcthreads-devel >= %{libcthreads_ver}
+Requires:	%{name}%{?_isa} = %{version}-%{release}
+Requires:	libcdata-devel%{?_isa} >= %{libcdata_ver}
+Requires:	libcerror-devel%{?_isa} >= %{libcerror_ver}
+Requires:	libcnotify-devel%{?_isa} >= %{libcnotify_ver}
+Requires:	libcthreads-devel%{?_isa} >= %{libcthreads_ver}
 
 %description devel
 Header files for libfwnt library.
@@ -58,7 +61,7 @@ Pliki nagłówkowe biblioteki libfwnt.
 Summary:	Static libfwnt library
 Summary(pl.UTF-8):	Statyczna biblioteka libfwnt
 Group:		Development/Libraries
-Requires:	%{name}-devel = %{version}-%{release}
+Requires:	%{name}-devel%{?_isa} = %{version}-%{release}
 
 %description static
 Static libfwnt library.
@@ -66,23 +69,11 @@ Static libfwnt library.
 %description static -l pl.UTF-8
 Statyczna biblioteka libfwnt.
 
-%package -n python-pyfwnt
-Summary:	Python 2 interface to libfwnt
-Summary(pl.UTF-8):	Interfejs Pythona 2 do libfwnt
-Group:		Libraries/Python
-Requires:	%{name} = %{version}-%{release}
-
-%description -n python-pyfwnt
-Python 2 interface to libfwnt.
-
-%description -n python-pyfwnt -l pl.UTF-8
-Interfejs Pythona 2 do libfwnt.
-
 %package -n python3-pyfwnt
 Summary:	Python 3 interface to libfwnt
 Summary(pl.UTF-8):	Interfejs Pythona 3 do libfwnt
 Group:		Libraries/Python
-Requires:	%{name} = %{version}-%{release}
+Requires:	%{name}%{?_isa} = %{version}-%{release}
 
 %description -n python3-pyfwnt
 Python 3 interface to libfwnt.
@@ -101,8 +92,9 @@ Interfejs Pythona 3 do libfwnt.
 %{__autoheader}
 %{__automake}
 %configure \
-	%{?with_python2:--enable-python2} \
-	%{?with_python3:--enable-python3}
+	PYTHON=%{__python3} \
+	%{?with_python3:--enable-python}
+
 %{__make}
 
 %install
@@ -114,9 +106,6 @@ rm -rf $RPM_BUILD_ROOT
 # obsoleted by pkg-config
 %{__rm} $RPM_BUILD_ROOT%{_libdir}/libfwnt.la
 
-%if %{with python2}
-%{__rm} $RPM_BUILD_ROOT%{py_sitedir}/pyfwnt.{la,a}
-%endif
 %if %{with python3}
 %{__rm} $RPM_BUILD_ROOT%{py3_sitedir}/pyfwnt.{la,a}
 %endif
@@ -144,12 +133,6 @@ rm -rf $RPM_BUILD_ROOT
 %files static
 %defattr(644,root,root,755)
 %{_libdir}/libfwnt.a
-
-%if %{with python2}
-%files -n python-pyfwnt
-%defattr(644,root,root,755)
-%{py_sitedir}/pyfwnt.so
-%endif
 
 %if %{with python3}
 %files -n python3-pyfwnt
