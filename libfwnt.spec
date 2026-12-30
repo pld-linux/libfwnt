@@ -11,7 +11,7 @@ Summary:	Library to support Windows NT specific formats
 Summary(pl.UTF-8):	Biblioteka wspierająca formaty specyficzne dla Windows NT
 Name:		libfwnt
 Version:	20260602
-Release:	2
+Release:	3
 License:	LGPL v3+
 Group:		Libraries
 #Source0Download: https://github.com/libyal/libfwnt/releases
@@ -93,6 +93,7 @@ Interfejs Pythona 3 do libfwnt.
 %{__automake}
 %configure \
 	PYTHON=%{__python3} \
+	PYTHON_CONFIG=/usr/bin/python3-config \
 	%{?with_python3:--enable-python}
 
 %{__make}
@@ -137,5 +138,5 @@ rm -rf $RPM_BUILD_ROOT
 %if %{with python3}
 %files -n python3-pyfwnt
 %defattr(644,root,root,755)
-%{py3_sitedir}/pyfwnt.so
+%{py3_sitedir}/pyfwnt.cpython-*.so
 %endif
