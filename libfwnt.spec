@@ -27,7 +27,7 @@ BuildRequires:	libcnotify-devel >= %{libcnotify_ver}
 BuildRequires:	libcthreads-devel >= %{libcthreads_ver}
 BuildRequires:	libtool >= 2:2
 BuildRequires:	pkgconfig
-%{?with_python3:BuildRequires:	python3-devel >= 1:3.2}
+%{?with_python3:BuildRequires:	python3-devel >= 1:3.10}
 BuildRequires:	rpm-pythonprov
 Requires:	libcdata%{?_isa} >= %{libcdata_ver}
 Requires:	libcerror%{?_isa} >= %{libcerror_ver}
@@ -93,7 +93,7 @@ Interfejs Pythona 3 do libfwnt.
 %{__automake}
 %configure \
 	PYTHON=%{__python3} \
-	PYTHON_CONFIG=/usr/bin/python3-config \
+	PYTHON_VERSION=3 \
 	%{?with_python3:--enable-python}
 
 %{__make}
